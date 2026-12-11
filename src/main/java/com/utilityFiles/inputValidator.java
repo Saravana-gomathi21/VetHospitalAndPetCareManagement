@@ -2,7 +2,10 @@ package com.utilityFiles;
 
 public class inputValidator {
     boolean validatePassword(String password){
-        String regex = "^(?=.*[A-Z])(?=.*[a-z])(?=.*[@$_]).{8}$";
-        return password.matches(regex);
+        return password.matches("^(?=.*[A-Z])(?=.*[a-z])(?=.*[@$_]).{8}$");
+    }
+
+    boolean validateNumber(String inp){
+        return 
     }
 }

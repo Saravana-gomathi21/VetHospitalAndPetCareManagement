@@ -76,9 +76,8 @@ public class Main {
                     lines.add(new AttributedString(prefix + mainMenu[i]));
                 }
 
-                display.resize(terminal.getHeight(), terminal.getWidth());
                 display.update(lines, -1);
-
+                
                 String action = reader.readBinding(keyMap, null, true);
 
                 if ("UP".equals(action)) {

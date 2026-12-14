@@ -78,7 +78,6 @@ public class PetDAO {
 
     public boolean updatePet(int petId, String petName, String species, String breed, Date dateOfBirth, String gender, double weight, String bloodGroup,String allergies) {
         String sql = "UPDATE pets SET pet_name = ?, species = ?, breed = ?, date_of_birth = ?, gender = ?, weight = ?, blood_group = ?, allergies = ? WHERE pet_id = ?";
-
         try (Connection con = DBConnection.getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, petName);
             ps.setString(2, species);

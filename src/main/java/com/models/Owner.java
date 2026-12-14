@@ -1,4 +1,5 @@
 package com.models;
+import com.DAO.*;
 
 public class Owner {
     int ownerId;
@@ -8,7 +9,8 @@ public class Owner {
     }
 
     void viewPets(){
-
+        PetDAO obj = new PetDAO();
+        obj.getPetsByOwner(this.ownerId);
     }
 
     void removePet(){

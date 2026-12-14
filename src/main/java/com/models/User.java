@@ -1,33 +1,47 @@
+
 package com.models;
 
-public class User {
-    public String userName;
-    public String password;
-    public String userType;
-    public Boolean approved = true;
+public abstract class User extends Person {
 
-    public User() {
+    protected int userId;
+    protected int roleId;
+    protected String username;
+    protected String passwordHash;
+    protected String accountStatus;
+
+    public int getUserId() {
+        return userId;
     }
 
-    public User(String userName, String password, String userType) {
-        this.userName = userName;
-        this.password = password;
-        this.userType = userType;
+    public int getRoleId() {
+        return roleId;
     }
 
-    public String getUserName() {
-        return userName;
+    public void setRoleId(int roleId) {
+        this.roleId = roleId;
     }
 
-    public void setUserName(String userName) {
-        this.userName = userName;
+    public String getUsername() {
+        return username;
     }
 
-    public String getUserType() {
-        return userType;
+    public void setUsername(String username) {
+        this.username = username;
     }
 
-    public void setUserType(String userType) {
-        this.userType = userType;
+    public String getPasswordHash() {
+        return passwordHash;
+    }
+
+    public void setPasswordHash(String passwordHash) {
+        this.passwordHash = passwordHash;
+    }
+
+    public String getAccountStatus() {
+        return accountStatus;
+    }
+
+    public void setAccountStatus(String accountStatus) {
+        this.accountStatus = accountStatus;
     }
 }

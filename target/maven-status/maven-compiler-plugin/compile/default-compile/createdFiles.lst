@@ -1,13 +1,17 @@
 com/models/Pet.class
+com/DAO/UserDAO.class
 com/models/Admin.class
 com/models/Receptionist.class
 com/utilityFiles/inputValidator.class
 com/models/Person.class
 com/models/User.class
+com/DAO/PetDAO.class
+com/DAO/DBConnection.class
 com/models/Owner.class
 com/models/Vet.class
 com/Service/AuthService.class
 com/Main.class
 com/models/Report.class
+com/DAO/OwnerDAO.class
 com/models/Appointment.class
 com/models/Vaccine.class

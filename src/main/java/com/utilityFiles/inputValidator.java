@@ -6,6 +6,6 @@ public class inputValidator {
     }
 
     boolean validateNumber(String inp){
-        return 
+        return inp.matches("^\\d{10}$");
     }
 }

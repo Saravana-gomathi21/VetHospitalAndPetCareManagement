@@ -40,28 +40,28 @@ public class AuthService {
         return result;
     }
 
-    public static boolean logIn(String username, String password) {
+    public static int logIn(String username, String password) {
 
         String storedHash = userDAO.getPasswordHash(username);
         String status = userDAO.getAccountStatus(username);
 
         if (storedHash == null || status == null) {
             System.out.println("Invalid username or password");
-            return false;
+            return -1;
         }
 
         if (!status.equalsIgnoreCase("active")) {
             System.out.println("Your account is not active");
-            return false;
+            return -1;
         }
 
         if (BCrypt.checkpw(password, storedHash)) {
             System.out.println("Login successful");
-            return true;
+            return userDAO.getRoleId(username,storedHash);
         }
 
         System.out.println("Invalid username or password");
-        return false;
+        return -1;
     }
 
     public static void logOut() {

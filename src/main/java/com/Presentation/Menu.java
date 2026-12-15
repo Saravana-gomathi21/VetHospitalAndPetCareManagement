@@ -18,6 +18,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
 
+import org.mindrot.jbcrypt.BCrypt;
+
 import com.DAO.OwnerDAO;
 import com.DAO.RoleDAO;
 import com.DAO.UserDAO;
@@ -82,7 +84,7 @@ public class Menu {
                 } else if (selected == 0) {
                     String userName = lineReader.readLine("Enter your username: ");
                     String password = lineReader.readLine("Enter your password: ", '*');
-                    boolean flag = AuthService.logIn(userName, password);
+                    int flag = AuthService.logIn(userName, password);
                     System.out.println(flag);
                 } else if (selected == 1) {
                     String userName = lineReader.readLine("Enter your username: ");
@@ -95,7 +97,7 @@ public class Menu {
                         String mail = lineReader.readLine("Enter your Mail ID: ");
                         String phone = lineReader.readLine("Enter your phone number: ");
                         String address = lineReader.readLine("Enter your address: ");
-                        flag = new OwnerDAO().registerOwner(roleSelected+1, userName, password, userName, phone, mail, address);
+                        flag = new OwnerDAO().registerOwner(roleSelected+1, userName, BCrypt.hashpw(password,BCrypt.gensalt()), userName, phone, mail, address);
                     }else{
                         flag = AuthService.signUp(roleSelected+1, userName, password);
                     }

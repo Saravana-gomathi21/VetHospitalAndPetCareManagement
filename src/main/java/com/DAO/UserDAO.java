@@ -21,6 +21,23 @@ public class UserDAO {
         }
     }
 
+    public int getRoleId(String name,String pass){
+        String sql = "SELECT role_id FROM users WHERE username = ? AND password_hash = ?";
+        try (Connection con = DBConnection.getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setString(1, name);
+            ps.setString(2, pass);
+            ResultSet rs = ps.executeQuery();
+            if(rs.next()){
+                return rs.getInt("role_id");
+            }else{
+                return -1;
+            }
+        }catch(SQLException e){
+            System.out.println("User registration failed: " + e.getMessage());
+            return -1;
+        }
+    }
+
     public boolean usernameExists(String username) {
         String sql = "SELECT user_id FROM users WHERE username = ?";
         try (Connection con = DBConnection.getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {

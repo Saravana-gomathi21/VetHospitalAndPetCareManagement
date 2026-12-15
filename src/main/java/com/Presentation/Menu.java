@@ -64,6 +64,15 @@ public class Menu {
             "Exit"
         };
 
+        String[] adminMenu = {
+            "Approve Doctor",
+            "Remove Doctor",
+            "Add Service",
+            "Remove Service",
+            "Manage Users",
+            "Exit"
+        };
+
         String[] roles = RoleDAO.printRoles();
         try {
             terminal.enterRawMode();
@@ -85,7 +94,16 @@ public class Menu {
                     String userName = lineReader.readLine("Enter your username: ");
                     String password = lineReader.readLine("Enter your password: ", '*');
                     int flag = AuthService.logIn(userName, password);
-                    System.out.println(flag);
+                    if(flag == 0){
+                        int adminChoice = showMenu("  ADMIN MENU", adminMenu, terminal, reader, display);
+                    }else if(flag == 1){
+                        int recepChoice = showMenu(" RECEPTIONIST MENU", receptionistMenu, terminal, reader, display);
+                    }else if(flag == 2){
+                        int vetChoice = showMenu("  DOCTOR MENU", vetMenu, terminal, reader, display);
+                    }else if(flag == 3){
+                        int ownerChoice = showMenu("  OWNER MENU", ownerMenu, terminal, reader, display);
+                    }
+
                 } else if (selected == 1) {
                     String userName = lineReader.readLine("Enter your username: ");
                     String password = lineReader.readLine("Enter your password: ", '*');

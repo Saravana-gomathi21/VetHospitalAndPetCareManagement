@@ -6,9 +6,9 @@ import com.DAO.UserDAO;
 
 public class AuthService {
 
-    private UserDAO userDAO = new UserDAO();
+    private static UserDAO userDAO = new UserDAO();
 
-    public boolean signUp(int roleId, String username, String password) {
+    public static boolean signUp(int roleId, String username, String password) {
 
         if (username == null || username.trim().isEmpty()) {
             System.out.println("Username cannot be empty");
@@ -40,7 +40,7 @@ public class AuthService {
         return result;
     }
 
-    public boolean logIn(String username, String password) {
+    public static boolean logIn(String username, String password) {
 
         String storedHash = userDAO.getPasswordHash(username);
         String status = userDAO.getAccountStatus(username);
@@ -64,7 +64,7 @@ public class AuthService {
         return false;
     }
 
-    public void logOut() {
+    public static void logOut() {
         System.out.println("Logged out successfully");
     }
 }

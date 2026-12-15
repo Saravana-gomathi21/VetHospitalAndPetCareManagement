@@ -1,9 +1,15 @@
 package com.models;
 
+import java.math.BigDecimal;
+
 public class Vet {
     int doctorId;
+    String doctorName;
     String liscenseNumber;
     String qualification;
+    int experienceYear;
+    boolean status;
+    BigDecimal consultationFees;
 
     void viewAppointments(){
 
@@ -32,4 +38,44 @@ public class Vet {
     public String getQualification() {
         return qualification;
     }
+
+    public void setDoctorId(int doctorId) {
+        this.doctorId = doctorId;
+    }
+
+    public void setLiscenseNumber(String liscenseNumber) {
+        this.liscenseNumber = liscenseNumber;
+    }
+
+    public String getDoctorName() {
+        return doctorName;
+    }
+
+    public void setDoctorName(String doctorName) {
+        this.doctorName = doctorName;
+    }
+
+    public int getExperienceYear() {
+        return experienceYear;
+    }
+
+    public void setExperienceYear(int experienceYear) {
+        this.experienceYear = experienceYear;
+    }
+
+    public void setStatus(boolean status) {
+        this.status = status;
+    }
+
+    public boolean getStatus(){
+        return this.status;
+    }
+
+    public void setConsultationFees(BigDecimal consultationFees) {
+        this.consultationFees = consultationFees;
+    }
+
+    public BigDecimal getConsultationFees() {
+        return consultationFees;
+    }    
 }

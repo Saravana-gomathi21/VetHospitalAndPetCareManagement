@@ -1,3 +1,4 @@
+com/DAO/RoleDAO.class
 com/models/Pet.class
 com/DAO/UserDAO.class
 com/models/Admin.class
@@ -8,6 +9,7 @@ com/models/User.class
 com/DAO/PetDAO.class
 com/DAO/DBConnection.class
 com/models/Owner.class
+com/DAO/VetDAO.class
 com/models/Vet.class
 com/Service/AuthService.class
 com/Main.class

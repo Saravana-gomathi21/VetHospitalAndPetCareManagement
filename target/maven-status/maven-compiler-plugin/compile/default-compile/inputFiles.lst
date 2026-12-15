@@ -1,7 +1,9 @@
 /Users/sara-zstk441/VetHospAndPetCare/vethospandpetcare/src/main/java/com/DAO/DBConnection.java
 /Users/sara-zstk441/VetHospAndPetCare/vethospandpetcare/src/main/java/com/DAO/OwnerDAO.java
 /Users/sara-zstk441/VetHospAndPetCare/vethospandpetcare/src/main/java/com/DAO/PetDAO.java
+/Users/sara-zstk441/VetHospAndPetCare/vethospandpetcare/src/main/java/com/DAO/RoleDAO.java
 /Users/sara-zstk441/VetHospAndPetCare/vethospandpetcare/src/main/java/com/DAO/UserDAO.java
+/Users/sara-zstk441/VetHospAndPetCare/vethospandpetcare/src/main/java/com/DAO/VetDAO.java
 /Users/sara-zstk441/VetHospAndPetCare/vethospandpetcare/src/main/java/com/Main.java
 /Users/sara-zstk441/VetHospAndPetCare/vethospandpetcare/src/main/java/com/Service/AuthService.java
 /Users/sara-zstk441/VetHospAndPetCare/vethospandpetcare/src/main/java/com/models/Admin.java

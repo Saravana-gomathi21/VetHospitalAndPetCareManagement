@@ -7,7 +7,7 @@ import java.sql.SQLException;
 
 public class OwnerDAO {
 
-    public int registerOwner(int roleId, String username, String passwordHash, String ownerName, String phone, String email, String address) {
+    public boolean registerOwner(int roleId, String username, String passwordHash, String ownerName, String phone, String email, String address) {
         String userSql = "INSERT INTO users (role_id, username, password_hash) VALUES (?, ?, ?)";
         String ownerSql = "INSERT INTO owners (user_id, owner_name, phone, email, address) VALUES (?, ?, ?, ?, ?)";
         Connection con = null;
@@ -43,7 +43,7 @@ public class OwnerDAO {
                 }
             }
             con.commit();
-            return ownerId;
+            return true;
         } catch (SQLException e) {
             if (con != null) {
                 try {
@@ -53,7 +53,7 @@ public class OwnerDAO {
                 }
             }
             System.out.println("Owner registration failed: " + e.getMessage());
-            return -1;
+            return false;
         } finally {
             if (con != null) {
                 try {

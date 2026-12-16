@@ -27,6 +27,7 @@ public class UserDAO {
             ps.setString(1, name);
             ps.setString(2, pass);
             ResultSet rs = ps.executeQuery();
+
             if(rs.next()){
                 return rs.getInt("role_id");
             }else{

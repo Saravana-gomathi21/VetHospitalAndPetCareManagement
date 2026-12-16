@@ -1,5 +1,6 @@
 package com.DAO;
 
+import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -11,9 +12,9 @@ import com.models.Vet;
 
 public class VetDAO {
 
-    public boolean registerOwner(int roleId, String username, String passwordHash, String DoctorName, String phone, String email, String address) {
+    public boolean registerDoctor(int roleId, String username, String passwordHash, String liscense,String qualification, int experience, BigDecimal consultationFee) {
         String userSql = "INSERT INTO users (role_id, username, password_hash) VALUES (?, ?, ?)";
-        String ownerSql = "INSERT INTO owners (user_id, owner_name, phone, email, address) VALUES (?, ?, ?, ?, ?)";
+        String ownerSql = "INSERT INTO doctors (user_id, doctor_name, license_number, qualification, experience_years, consultation_fee, active_status) VALUES (?, ?, ?, ?, ?, ?, ?)";
         Connection con = null;
         try {
             con = DBConnection.getConnection();
@@ -34,10 +35,12 @@ public class VetDAO {
             int doctorId;
             try (PreparedStatement ps = con.prepareStatement(ownerSql, PreparedStatement.RETURN_GENERATED_KEYS)) {
                 ps.setInt(1, userId);
-                ps.setString(2, DoctorName);
-                ps.setString(3, phone);
-                ps.setString(4, email);
-                ps.setString(5, address);
+                ps.setString(2, username);
+                ps.setString(3, liscense);
+                ps.setString(4, qualification);
+                ps.setInt(5, experience);
+                ps.setBigDecimal(6, consultationFee);
+                ps.setInt(7, 0);
                 ps.executeUpdate();
                 try (ResultSet rs = ps.getGeneratedKeys()) {
                     if (!rs.next()) {
@@ -150,5 +153,27 @@ public class VetDAO {
             System.out.println("Error activating vet: " + e.getMessage());
             return false;
         }
+    }
+
+    public static String[] printVet(){
+        ArrayList<String>result = new ArrayList<>();
+        String sql = "SELECT * FROM doctors";
+        String res[] = null;
+        try(Connection con = DBConnection.getConnection();PreparedStatement ps = con.prepareStatement(sql)){
+            try (ResultSet rs = ps.executeQuery()) {
+                while(rs.next()){
+                    result.add(rs.getString("doctor_name"));
+                }
+                res = new String[result.size()];
+                for (int i = 0; i < result.size(); i++) {
+                    res[i] = result.get(i);
+                }
+            }catch(SQLException e){
+                System.out.println("Unable to view doctors : " + e.getMessage());
+            }
+        }catch(SQLException e){
+            System.out.println("DB Error: " + e.getMessage());
+        }
+        return res;
     }
 }

@@ -1,23 +1,26 @@
 package com.models;
 
+import com.DAO.*;
+
 public class Admin {
-    void approveDoctor(){
+    public void approveDoctor(int doctorId){
+        // System.out.println(doctorId);
+        System.out.println(new VetDAO().activateVet(doctorId));
+    }
+
+    public void removeDoctor(int doctorId){
+        new VetDAO().deactivateVet(doctorId);
+    }
+
+    public void addServices(){
 
     }
 
-    void removeDoctor(){
+    public void removeServices(){
 
     }
 
-    void addServices(){
-
-    }
-
-    void removeServices(){
-
-    }
-
-    void manageUsers(){
+    public void manageUsers(){
 
     }
 }

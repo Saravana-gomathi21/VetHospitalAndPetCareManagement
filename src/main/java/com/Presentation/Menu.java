@@ -14,6 +14,7 @@ import org.jline.utils.Display;
 import org.jline.utils.InfoCmp;
 
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
@@ -23,10 +24,13 @@ import org.mindrot.jbcrypt.BCrypt;
 import com.DAO.OwnerDAO;
 import com.DAO.RoleDAO;
 import com.DAO.UserDAO;
+import com.DAO.VetDAO;
+import com.models.Admin;
 import com.models.User;
 
 public class Menu {
-    public static void printMenu() throws IOException{
+
+    public static void printMenu() throws IOException {
         Terminal terminal = TerminalBuilder.builder().system(true).build();
         LineReader lineReader = LineReaderBuilder.builder().terminal(terminal).parser(new DefaultParser()).build();
 
@@ -74,6 +78,9 @@ public class Menu {
         };
 
         String[] roles = RoleDAO.printRoles();
+
+        String[] vets = VetDAO.printVet();
+
         try {
             terminal.enterRawMode();
             Display display = new Display(terminal, false);
@@ -86,7 +93,7 @@ public class Menu {
 
             while (true) {
 
-                selected = showMenu("   MAIN MENU",mainMenu,terminal,reader,display);
+                selected = showMenu("   MAIN MENU", mainMenu, terminal, reader, display);
                 if (selected == 2) {
                     System.out.println("Goodbye!");
                     break;
@@ -94,30 +101,77 @@ public class Menu {
                     String userName = lineReader.readLine("Enter your username: ");
                     String password = lineReader.readLine("Enter your password: ", '*');
                     int flag = AuthService.logIn(userName, password);
-                    if(flag == 0){
-                        int adminChoice = showMenu("  ADMIN MENU", adminMenu, terminal, reader, display);
-                    }else if(flag == 1){
-                        int recepChoice = showMenu(" RECEPTIONIST MENU", receptionistMenu, terminal, reader, display);
-                    }else if(flag == 2){
-                        int vetChoice = showMenu("  DOCTOR MENU", vetMenu, terminal, reader, display);
-                    }else if(flag == 3){
-                        int ownerChoice = showMenu("  OWNER MENU", ownerMenu, terminal, reader, display);
+                    if (flag == 1) {
+                        Admin admin = new Admin();
+                        while (true) {
+                            int adminChoice = showMenu("  ADMIN MENU", adminMenu, terminal, reader, display);
+                            if(adminChoice == 5){
+                                break;
+                            }else if(adminChoice == 0){
+                                int doctorId = showMenu("  SELECT DOCTOR", vets, terminal, reader, display);
+                                admin.approveDoctor(doctorId + 1);
+                            }
+                        }
+                    } else if (flag == 2) {
+                        while (true) {
+                            int recepChoice = showMenu(" RECEPTIONIST MENU", receptionistMenu, terminal, reader, display);
+                            if(recepChoice == 6){
+                                break;
+                            }
+                        }
+                    } else if (flag == 3) {
+                        while (true) {
+                            int vetChoice = showMenu("  DOCTOR MENU", vetMenu, terminal, reader, display);
+                            if(vetChoice == 3){
+                                break;   
+                            }
+                        }
+                    } else if (flag == 4) {
+                        while (true) {
+                            int ownerChoice = showMenu("  OWNER MENU", ownerMenu, terminal, reader, display);
+                            if(ownerChoice == 5){
+                                break;   
+                            }
+                        }
                     }
 
                 } else if (selected == 1) {
                     String userName = lineReader.readLine("Enter your username: ");
                     String password = lineReader.readLine("Enter your password: ", '*');
-                    int roleSelected = showMenu("SELECT YOUR ROLE",roles,terminal,reader,display);
+                    int roleSelected = showMenu("SELECT YOUR ROLE", roles, terminal, reader, display);
                     boolean flag = false;
-                    if(roleSelected == 2){
-                        
-                    }else if(roleSelected == 3){
+                    if (roleSelected == 2) {
+                        String liscense = lineReader.readLine("Enter your Liscense number: ");
+                        String qual = lineReader.readLine("Enter your qualification: ");
+                        int exp = 0;
+                        int fee = 0;
+                        while(true){
+                            try{
+                                exp = Integer.parseInt(lineReader.readLine("Enter your experience years: "));
+                                break;
+                            }catch(Exception e){
+                                System.out.println(e.getMessage());
+                                continue;
+                            }
+                        }
+                        while(true){
+                            try{
+                                fee = Integer.parseInt(lineReader.readLine("Enter your fee: "));
+                                break;
+                            }catch(Exception e){
+                                System.out.println(e.getMessage());
+                                continue;
+                            }
+                        }
+                        BigDecimal fees = BigDecimal.valueOf(fee);
+                        flag = new VetDAO().registerDoctor(roleSelected + 1, userName, BCrypt.hashpw(password, BCrypt.gensalt()),liscense, qual, exp, fees);
+                    } else if (roleSelected == 3) {
                         String mail = lineReader.readLine("Enter your Mail ID: ");
                         String phone = lineReader.readLine("Enter your phone number: ");
                         String address = lineReader.readLine("Enter your address: ");
-                        flag = new OwnerDAO().registerOwner(roleSelected+1, userName, BCrypt.hashpw(password,BCrypt.gensalt()), userName, phone, mail, address);
-                    }else{
-                        flag = AuthService.signUp(roleSelected+1, userName, password);
+                        flag = new OwnerDAO().registerOwner(roleSelected + 1, userName, BCrypt.hashpw(password, BCrypt.gensalt()), userName, phone, mail, address);
+                    } else {
+                        flag = AuthService.signUp(roleSelected + 1, userName, password);
                     }
                     System.out.println(flag);
                 }

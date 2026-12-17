@@ -21,14 +21,9 @@ public class DoctorSpecializationDAO {
         String insertSql = "INSERT INTO specializations "+"(specialization_name, description) VALUES (?, ?)";
         String mappingSql = "INSERT INTO doctor_specializations "
                 + "(doctor_id, specialization_id) VALUES (?, ?)";
-
         try (Connection con = DBConnection.getConnection()) {
-
             con.setAutoCommit(false);
-
             try {
-
-                // Check whether the doctor exists and is active.
                 try (PreparedStatement ps = con.prepareStatement(doctorSql)) {
 
                     ps.setInt(1, doctorId);

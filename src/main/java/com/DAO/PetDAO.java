@@ -1,108 +1,109 @@
 package com.DAO;
 
+import com.models.Pet;
+
 import java.sql.Connection;
-import java.sql.Date;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.List;
 
 public class PetDAO {
 
-    public int addPet(int ownerId, String petName, String species, String breed, Date dateOfBirth, String gender, double weight, String bloodGroup, String allergies) {
-        String sql = "INSERT INTO pets (owner_id, pet_name, species, breed, date_of_birth, gender, weight, blood_group, allergies) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
-        try (Connection con = DBConnection.getConnection(); PreparedStatement ps = con.prepareStatement(sql, java.sql.Statement.RETURN_GENERATED_KEYS)) {
-            ps.setInt(1, ownerId);
-            ps.setString(2, petName);
-            ps.setString(3, species);
-            ps.setString(4, breed);
-            ps.setDate(5, dateOfBirth);
-            ps.setString(6, gender);
-            ps.setDouble(7, weight);
-            ps.setString(8, bloodGroup);
-            ps.setString(9, allergies);
-            ps.executeUpdate();
-            try (ResultSet rs = ps.getGeneratedKeys()) {
-                if (rs.next()) {
-                    return rs.getInt(1);
-                }
+    public boolean addPet(Pet pet) {
+
+        String sql = "INSERT INTO pets "
+                + "(owner_id, pet_name, species, breed, date_of_birth, "
+                + "gender, weight, blood_group, allergies) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+
+        try (Connection con = DBConnection.getConnection(); PreparedStatement ps = con.prepareStatement(
+                sql, PreparedStatement.RETURN_GENERATED_KEYS)) {
+
+            ps.setInt(1, pet.getOwnerId());
+            ps.setString(2, pet.getPetName());
+            ps.setString(3, pet.getSpecies());
+            ps.setString(4, pet.getBreed());
+
+            if (pet.getDateOfBirth() != null) {
+                ps.setDate(5, java.sql.Date.valueOf(
+                        pet.getDateOfBirth()));
+            } else {
+                ps.setNull(5, java.sql.Types.DATE);
             }
+
+            ps.setString(6, pet.getGender());
+            ps.setBigDecimal(7, pet.getWeight());
+            ps.setString(8, pet.getBloodGroup());
+            ps.setString(9, pet.getAllergies());
+
+            int rows = ps.executeUpdate();
+
+            if (rows > 0) {
+
+                try (ResultSet rs = ps.getGeneratedKeys()) {
+                    if (rs.next()) {
+                        pet.setPetId(rs.getInt(1));
+                    }
+                }
+
+                return true;
+            }
+
         } catch (SQLException e) {
-            System.out.println("Pet registration failed: " + e.getMessage());
+            System.out.println("Error adding pet: " + e.getMessage());
         }
-        return -1;
+
+        return false;
     }
 
-    public void viewPet(int petId) {
-        String sql = "SELECT * FROM pets WHERE pet_id = ?";
-        try (Connection con = DBConnection.getConnection();
-             PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setInt(1, petId);
-            try (ResultSet rs = ps.executeQuery()) {
-                if (rs.next()) {
-                    System.out.println("Pet ID: " + rs.getInt("pet_id"));
-                    System.out.println("Owner ID: " + rs.getInt("owner_id"));
-                    System.out.println("Name: " + rs.getString("pet_name"));
-                    System.out.println("Species: " + rs.getString("species"));
-                    System.out.println("Breed: " + rs.getString("breed"));
-                    System.out.println("Date of Birth: " + rs.getDate("date_of_birth"));
-                    System.out.println("Gender: " + rs.getString("gender"));
-                    System.out.println("Weight: " + rs.getDouble("weight"));
-                    System.out.println("Blood Group: " + rs.getString("blood_group"));
-                    System.out.println("Allergies: " + rs.getString("allergies"));
-                } else {
-                    System.out.println("Pet not found");
-                }
-            }
-        } catch (SQLException e) {
-            System.out.println("Unable to view pet: " + e.getMessage());
-        }
-    }
+    public List<Pet> getPetsByOwner(int ownerId) {
 
-    public ArrayList<String> getPetsByOwner(int ownerId) {
-        ArrayList<String> pets = new ArrayList<>();
-        String sql = "SELECT pet_id, pet_name, species, breed FROM pets WHERE owner_id = ? ORDER BY pet_id";
+        List<Pet> pets = new ArrayList<>();
+
+        String sql = "SELECT pet_id, owner_id, pet_name, species, "
+                + "breed, date_of_birth, gender, weight, "
+                + "blood_group, allergies "
+                + "FROM pets WHERE owner_id = ? "
+                + "ORDER BY pet_id";
+
         try (Connection con = DBConnection.getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
+
             ps.setInt(1, ownerId);
+
             try (ResultSet rs = ps.executeQuery()) {
+
                 while (rs.next()) {
-                    String pet = "Pet ID: " + rs.getInt("pet_id") + ", Name: " + rs.getString("pet_name") + ", Species: " + rs.getString("species") + ", Breed: " + rs.getString("breed");
+
+                    Pet pet = new Pet();
+
+                    pet.setPetId(rs.getInt("pet_id"));
+                    pet.setOwnerId(rs.getInt("owner_id"));
+                    pet.setPetName(rs.getString("pet_name"));
+                    pet.setSpecies(rs.getString("species"));
+                    pet.setBreed(rs.getString("breed"));
+
+                    java.sql.Date dob = rs.getDate("date_of_birth");
+
+                    if (dob != null) {
+                        pet.setDateOfBirth(dob.toLocalDate());
+                    }
+
+                    pet.setGender(rs.getString("gender"));
+                    pet.setWeight(rs.getBigDecimal("weight"));
+                    pet.setBloodGroup(rs.getString("blood_group"));
+                    pet.setAllergies(rs.getString("allergies"));
+
                     pets.add(pet);
                 }
             }
+
         } catch (SQLException e) {
-            System.out.println("Unable to fetch pets: " + e.getMessage());
+            System.out.println("Error retrieving pets: " + e.getMessage());
         }
+
         return pets;
     }
 
-    public boolean updatePet(int petId, String petName, String species, String breed, Date dateOfBirth, String gender, double weight, String bloodGroup,String allergies) {
-        String sql = "UPDATE pets SET pet_name = ?, species = ?, breed = ?, date_of_birth = ?, gender = ?, weight = ?, blood_group = ?, allergies = ? WHERE pet_id = ?";
-        try (Connection con = DBConnection.getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setString(1, petName);
-            ps.setString(2, species);
-            ps.setString(3, breed);
-            ps.setDate(4, dateOfBirth);
-            ps.setString(5, gender);
-            ps.setDouble(6, weight);
-            ps.setString(7, bloodGroup);
-            ps.setString(8, allergies);
-            ps.setInt(9, petId);
-            return ps.executeUpdate() > 0;
-        } catch (SQLException e) {
-            System.out.println("Pet update failed: " + e.getMessage());
-            return false;
-        }
-    }
-
-    public boolean deletePet(int petId) {
-        String sql = "DELETE FROM pets WHERE pet_id = ?";
-        try (Connection con = DBConnection.getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setInt(1, petId);
-            return ps.executeUpdate() > 0;
-        } catch (SQLException e) {
-            System.out.println("Pet deletion failed: " + e.getMessage());
-            return false;
-        }
-    }
 }

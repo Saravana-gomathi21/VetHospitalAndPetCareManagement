@@ -1,6 +1,9 @@
 /Users/sara-zstk441/VetHospAndPetCare/vethospandpetcare/src/main/java/com/DAO/AppointmentDAO.java
+/Users/sara-zstk441/VetHospAndPetCare/vethospandpetcare/src/main/java/com/DAO/BillDAO.java
 /Users/sara-zstk441/VetHospAndPetCare/vethospandpetcare/src/main/java/com/DAO/DBConnection.java
+/Users/sara-zstk441/VetHospAndPetCare/vethospandpetcare/src/main/java/com/DAO/DoctorAppointmentDAO.java
 /Users/sara-zstk441/VetHospAndPetCare/vethospandpetcare/src/main/java/com/DAO/DoctorScheduleDAO.java
+/Users/sara-zstk441/VetHospAndPetCare/vethospandpetcare/src/main/java/com/DAO/DoctorSpecializationDAO.java
 /Users/sara-zstk441/VetHospAndPetCare/vethospandpetcare/src/main/java/com/DAO/OwnerDAO.java
 /Users/sara-zstk441/VetHospAndPetCare/vethospandpetcare/src/main/java/com/DAO/PetDAO.java
 /Users/sara-zstk441/VetHospAndPetCare/vethospandpetcare/src/main/java/com/DAO/RoleDAO.java
@@ -11,12 +14,15 @@
 /Users/sara-zstk441/VetHospAndPetCare/vethospandpetcare/src/main/java/com/Service/AuthService.java
 /Users/sara-zstk441/VetHospAndPetCare/vethospandpetcare/src/main/java/com/models/Admin.java
 /Users/sara-zstk441/VetHospAndPetCare/vethospandpetcare/src/main/java/com/models/Appointment.java
+/Users/sara-zstk441/VetHospAndPetCare/vethospandpetcare/src/main/java/com/models/Bill.java
 /Users/sara-zstk441/VetHospAndPetCare/vethospandpetcare/src/main/java/com/models/DoctorSchedule.java
+/Users/sara-zstk441/VetHospAndPetCare/vethospandpetcare/src/main/java/com/models/DoctorSpecialization.java
 /Users/sara-zstk441/VetHospAndPetCare/vethospandpetcare/src/main/java/com/models/Owner.java
 /Users/sara-zstk441/VetHospAndPetCare/vethospandpetcare/src/main/java/com/models/Person.java
 /Users/sara-zstk441/VetHospAndPetCare/vethospandpetcare/src/main/java/com/models/Pet.java
 /Users/sara-zstk441/VetHospAndPetCare/vethospandpetcare/src/main/java/com/models/Receptionist.java
 /Users/sara-zstk441/VetHospAndPetCare/vethospandpetcare/src/main/java/com/models/Report.java
+/Users/sara-zstk441/VetHospAndPetCare/vethospandpetcare/src/main/java/com/models/Specialization.java
 /Users/sara-zstk441/VetHospAndPetCare/vethospandpetcare/src/main/java/com/models/User.java
 /Users/sara-zstk441/VetHospAndPetCare/vethospandpetcare/src/main/java/com/models/Vaccine.java
 /Users/sara-zstk441/VetHospAndPetCare/vethospandpetcare/src/main/java/com/models/Vet.java

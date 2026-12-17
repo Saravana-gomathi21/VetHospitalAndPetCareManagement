@@ -38,7 +38,6 @@ public class DoctorSpecializationDAO {
 
                 int specializationId = 0;
 
-                // Check whether the specialization already exists.
                 try (PreparedStatement ps = con.prepareStatement(searchSql)) {
 
                     ps.setString(1, specializationName);
@@ -50,7 +49,6 @@ public class DoctorSpecializationDAO {
                     }
                 }
 
-                // Create it only if it does not already exist.
                 if (specializationId == 0) {
 
                     try (PreparedStatement ps = con.prepareStatement(
@@ -69,7 +67,6 @@ public class DoctorSpecializationDAO {
                     }
                 }
 
-                // Associate the specialization with the doctor.
                 try (PreparedStatement ps = con.prepareStatement(mappingSql)) {
 
                     ps.setInt(1, doctorId);
@@ -92,7 +89,6 @@ public class DoctorSpecializationDAO {
         }
     }
 
-    // Doctor selects an already existing specialization.
     public boolean addExistingSpecialization(
             int doctorId, int specializationId) {
 
@@ -114,7 +110,6 @@ public class DoctorSpecializationDAO {
         }
     }
 
-    // View all specializations belonging to a doctor.
     public List<Specialization> getDoctorSpecializations(int doctorId) {
 
         List<Specialization> specializations = new ArrayList<>();
@@ -157,7 +152,6 @@ public class DoctorSpecializationDAO {
         return specializations;
     }
 
-    // View every available specialization.
     public List<Specialization> getAllSpecializations() {
 
         List<Specialization> specializations = new ArrayList<>();
@@ -193,7 +187,6 @@ public class DoctorSpecializationDAO {
         return specializations;
     }
 
-    // Remove a specialization from a doctor's profile.
     public boolean removeSpecialization(int doctorId, int specializationId) {
 
         String sql = "DELETE FROM doctor_specializations "

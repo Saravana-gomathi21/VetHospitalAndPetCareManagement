@@ -42,7 +42,6 @@ public class DoctorAppointmentDAO {
         return appointments;
     }
 
-    // Doctor starts a consultation.
     public boolean startAppointment(int doctorId, long appointmentId) {
 
         String sql = "UPDATE appointments SET status = 'in_progress' "
@@ -63,7 +62,6 @@ public class DoctorAppointmentDAO {
         }
     }
 
-    // Doctor completes a consultation.
     public boolean completeAppointment(int doctorId, long appointmentId) {
 
         String sql = "UPDATE appointments SET status = 'completed' "
@@ -84,7 +82,6 @@ public class DoctorAppointmentDAO {
         }
     }
 
-    // View a particular appointment belonging to the doctor.
     public Appointment getAppointmentById(int doctorId, long appointmentId) {
 
         String sql = "SELECT * FROM appointments "

@@ -487,46 +487,27 @@ public class Menu {
 
             if (choice == 3) {
                 break;
-            }
-
-            if (choice == 0) {
-
+            }else if (choice == 0) {
                 DoctorSchedule schedule = new DoctorSchedule();
-
                 schedule.setDoctorId(currentDoctorId);
-
                 try {
 
-                    schedule.setScheduleDate(LocalDate.parse(
-                            input.readLine("Date (YYYY-MM-DD): ")));
-
-                    schedule.setStartTime(LocalTime.parse(
-                            input.readLine("Start time (HH:MM): ")));
-
-                    schedule.setEndTime(LocalTime.parse(
-                            input.readLine("End time (HH:MM): ")));
-
+                    schedule.setScheduleDate(LocalDate.parse(input.readLine("Date (YYYY-MM-DD): ")));
+                    schedule.setStartTime(LocalTime.parse(input.readLine("Start time (HH:MM): ")));
+                    schedule.setEndTime(LocalTime.parse(input.readLine("End time (HH:MM): ")));
                     schedule.setScheduleType("working");
-
-                    int duration = readInteger(
-                            input, "Slot duration in minutes: ");
-
+                    int duration = readInteger(input, "Slot duration in minutes: ");
                     if (dao.addSchedule(schedule, duration)) {
                         System.out.println("Schedule and slots created.");
                     } else {
                         System.out.println("Unable to create schedule.");
                     }
-
                 } catch (Exception e) {
                     System.out.println("Invalid date or time.");
                 }
             } else if (choice == 1) {
-
-                List<DoctorSchedule> schedules
-                        = dao.getDoctorSchedules(currentDoctorId);
-
+                List<DoctorSchedule> schedules = dao.getDoctorSchedules(currentDoctorId);
                 for (DoctorSchedule schedule : schedules) {
-
                     System.out.println(
                             "Schedule ID: " + schedule.getScheduleId()
                             + " | Date: " + schedule.getScheduleDate()
@@ -537,9 +518,7 @@ public class Menu {
                     );
                 }
             } else if (choice == 2) {
-
                 int id = readInteger(input, "Enter schedule ID: ");
-
                 if (dao.deactivateSchedule(id, currentDoctorId)) {
                     System.out.println("Schedule deactivated.");
                 } else {
@@ -549,12 +528,7 @@ public class Menu {
         }
     }
 
-    private static void manageDoctorSpecializations(
-            LineReader input,
-            Terminal terminal,
-            BindingReader reader,
-            Display display) {
-
+    private static void manageDoctorSpecializations(LineReader input,Terminal terminal,BindingReader reader,Display display) {
         String[] options = {
             "Add New Specialization",
             "Select Existing Specialization",
@@ -563,57 +537,37 @@ public class Menu {
             "Back"
         };
 
-        DoctorSpecializationDAO dao
-                = new DoctorSpecializationDAO();
+        DoctorSpecializationDAO dao = new DoctorSpecializationDAO();
 
         while (true) {
-
-            int choice = showMenu(
-                    "SPECIALIZATIONS", options,
-                    terminal, reader, display);
-
+            int choice = showMenu("SPECIALIZATIONS", options,terminal, reader, display);
             if (choice == 4) {
                 break;
             }
 
             if (choice == 0) {
 
-                String name = input.readLine(
-                        "Enter specialization name: ");
+                String name = input.readLine("Enter specialization name: ");
+                String description = input.readLine("Enter description: ");
 
-                String description = input.readLine(
-                        "Enter description: ");
-
-                if (dao.addSpecializationForDoctor(
-                        currentDoctorId, name, description)) {
-
+                if (dao.addSpecializationForDoctor(currentDoctorId, name, description)) {
                     System.out.println("Specialization added.");
                 } else {
                     System.out.println("Unable to add specialization.");
                 }
             } else if (choice == 1) {
-
-                List<Specialization> list
-                        = dao.getAllSpecializations();
-
+                List<Specialization> list = dao.getAllSpecializations();
                 for (Specialization s : list) {
-                    System.out.println(
-                            s.getSpecializationId() + " - "
-                            + s.getSpecializationName());
+                    System.out.println(s.getSpecializationId() + " - " + s.getSpecializationName());
                 }
-
-                int id = readInteger(
-                        input, "Enter specialization ID: ");
-
+                int id = readInteger(input, "Enter specialization ID: ");
                 if (dao.addExistingSpecialization(currentDoctorId, id)) {
                     System.out.println("Specialization selected.");
                 } else {
                     System.out.println("Unable to select specialization.");
                 }
             } else if (choice == 2) {
-
-                List<Specialization> list
-                        = dao.getDoctorSpecializations(currentDoctorId);
+                List<Specialization> list = dao.getDoctorSpecializations(currentDoctorId);
 
                 for (Specialization s : list) {
                     System.out.println(

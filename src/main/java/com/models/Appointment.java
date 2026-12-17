@@ -1,66 +1,76 @@
+
 package com.models;
 
-import java.time.LocalDate;
-import java.time.LocalTime;
+import java.time.LocalDateTime;
 
 public class Appointment {
-    int appointmentId;
-    LocalDate appointmentDate;
-    LocalTime appointmentStarTime;
-    LocalTime appointmentEndTime;
-    String status;
-    int priority;
 
-    boolean book(){
-        return false;
-    }
+    private long appointmentId;
+    private int petId;
+    private int doctorId;
+    private long slotId;
+    private String appointmentType;
+    private String priority;
+    private String reason;
+    private String status;
+    private LocalDateTime bookedAt;
+    private LocalDateTime cancelledAt;
+    private String cancellationReason;
 
-    boolean cancel(){
-        return false;
-    }
-
-    boolean reschedule(){
-        return false;
-    }
-
-    public LocalDate getAppointmentDate() {
-        return appointmentDate;
-    }
-
-    public void setAppointmentDate(LocalDate appointmentDate) {
-        this.appointmentDate = appointmentDate;
-    }
-
-    public LocalTime getAppointmentEndTime() {
-        return appointmentEndTime;
-    }
-
-    public void setAppointmentEndTime(LocalTime appointmentEndTime) {
-        this.appointmentEndTime = appointmentEndTime;
-    }
-
-    public int getAppointmentId() {
+    public long getAppointmentId() {
         return appointmentId;
     }
 
-    public void setAppointmentId(int appointmentId) {
+    public void setAppointmentId(long appointmentId) {
         this.appointmentId = appointmentId;
     }
 
-    public LocalTime getAppointmentStarTime() {
-        return appointmentStarTime;
+    public int getPetId() {
+        return petId;
     }
 
-    public void setAppointmentStarTime(LocalTime appointmentStarTime) {
-        this.appointmentStarTime = appointmentStarTime;
+    public void setPetId(int petId) {
+        this.petId = petId;
     }
 
-    public int getPriority() {
+    public int getDoctorId() {
+        return doctorId;
+    }
+
+    public void setDoctorId(int doctorId) {
+        this.doctorId = doctorId;
+    }
+
+    public long getSlotId() {
+        return slotId;
+    }
+
+    public void setSlotId(long slotId) {
+        this.slotId = slotId;
+    }
+
+    public String getAppointmentType() {
+        return appointmentType;
+    }
+
+    public void setAppointmentType(String appointmentType) {
+        this.appointmentType = appointmentType;
+    }
+
+    public String getPriority() {
         return priority;
     }
 
-    public void setPriority(int priority) {
+    public void setPriority(String priority) {
         this.priority = priority;
+    }
+
+    public String getReason() {
+        return reason;
+    }
+
+    public void setReason(String reason) {
+        this.reason = reason;
     }
 
     public String getStatus() {
@@ -69,5 +79,29 @@ public class Appointment {
 
     public void setStatus(String status) {
         this.status = status;
+    }
+
+    public LocalDateTime getBookedAt() {
+        return bookedAt;
+    }
+
+    public void setBookedAt(LocalDateTime bookedAt) {
+        this.bookedAt = bookedAt;
+    }
+
+    public LocalDateTime getCancelledAt() {
+        return cancelledAt;
+    }
+
+    public void setCancelledAt(LocalDateTime cancelledAt) {
+        this.cancelledAt = cancelledAt;
+    }
+
+    public String getCancellationReason() {
+        return cancellationReason;
+    }
+
+    public void setCancellationReason(String cancellationReason) {
+        this.cancellationReason = cancellationReason;
     }
 }

@@ -1,12 +1,15 @@
 com/DAO/RoleDAO.class
+com/models/DoctorSchedule.class
 com/models/Pet.class
 com/DAO/UserDAO.class
+com/DAO/AppointmentDAO.class
 com/models/Admin.class
 com/models/Receptionist.class
 com/utilityFiles/inputValidator.class
 com/models/Person.class
 com/models/User.class
 com/DAO/PetDAO.class
+com/DAO/DoctorScheduleDAO.class
 com/DAO/DBConnection.class
 com/models/Owner.class
 com/DAO/VetDAO.class

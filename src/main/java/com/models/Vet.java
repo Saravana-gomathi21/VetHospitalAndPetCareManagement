@@ -10,6 +10,7 @@ public class Vet {
     int experienceYear;
     boolean status;
     BigDecimal consultationFees;
+    String specialization;
 
     void viewAppointments(){
 

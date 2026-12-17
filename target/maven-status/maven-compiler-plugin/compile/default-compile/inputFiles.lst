@@ -1,4 +1,6 @@
+/Users/sara-zstk441/VetHospAndPetCare/vethospandpetcare/src/main/java/com/DAO/AppointmentDAO.java
 /Users/sara-zstk441/VetHospAndPetCare/vethospandpetcare/src/main/java/com/DAO/DBConnection.java
+/Users/sara-zstk441/VetHospAndPetCare/vethospandpetcare/src/main/java/com/DAO/DoctorScheduleDAO.java
 /Users/sara-zstk441/VetHospAndPetCare/vethospandpetcare/src/main/java/com/DAO/OwnerDAO.java
 /Users/sara-zstk441/VetHospAndPetCare/vethospandpetcare/src/main/java/com/DAO/PetDAO.java
 /Users/sara-zstk441/VetHospAndPetCare/vethospandpetcare/src/main/java/com/DAO/RoleDAO.java
@@ -9,6 +11,7 @@
 /Users/sara-zstk441/VetHospAndPetCare/vethospandpetcare/src/main/java/com/Service/AuthService.java
 /Users/sara-zstk441/VetHospAndPetCare/vethospandpetcare/src/main/java/com/models/Admin.java
 /Users/sara-zstk441/VetHospAndPetCare/vethospandpetcare/src/main/java/com/models/Appointment.java
+/Users/sara-zstk441/VetHospAndPetCare/vethospandpetcare/src/main/java/com/models/DoctorSchedule.java
 /Users/sara-zstk441/VetHospAndPetCare/vethospandpetcare/src/main/java/com/models/Owner.java
 /Users/sara-zstk441/VetHospAndPetCare/vethospandpetcare/src/main/java/com/models/Person.java
 /Users/sara-zstk441/VetHospAndPetCare/vethospandpetcare/src/main/java/com/models/Pet.java

@@ -12,6 +12,8 @@ import org.jline.reader.LineReaderBuilder;
 import org.jline.reader.impl.DefaultParser;
 import org.jline.terminal.Terminal;
 import org.jline.utils.AttributedString;
+import org.jline.utils.AttributedStringBuilder;
+import org.jline.utils.AttributedStyle;
 import org.jline.terminal.TerminalBuilder;
 import org.jline.utils.Display;
 import org.jline.utils.InfoCmp;
@@ -81,6 +83,7 @@ public class Menu {
                 "Complete Appointment",
                 "Manage Doctor Schedule",
                 "Manage Specializations",
+                "Manage Vaccinations",
                 "Exit"
             };
 
@@ -193,7 +196,7 @@ public class Menu {
                                     "DOCTOR MENU", vetMenu,
                                     terminal, reader, display);
 
-                            if (choice == 5) {
+                            if (choice == 6) {
                                 break;
                             }
 
@@ -209,12 +212,14 @@ public class Menu {
                             } else if (choice == 4) {
                                 manageDoctorSpecializations(
                                         lineReader, terminal, reader, display);
+                            } else if (choice == 5) {
+                                manageVaccinations(lineReader);
                             }
                         }
                     } else if (role == 4) {
-
+                        new DashboardDAO().showOwnerDashboard(currentOwnerId);
                         while (true) {
-                            new DashboardDAO().showOwnerDashboard(currentOwnerId);
+                            
                             int choice = showMenu(
                                     "OWNER MENU", ownerMenu,
                                     terminal, reader, display);
@@ -1388,7 +1393,83 @@ public class Menu {
         }
     }
 
-    public static int showMenu(String title, String[] options, Terminal terminal, BindingReader reader, Display display) {
+    private static void manageVaccinations(LineReader input) {
+
+        VaccinationDAO dao = new VaccinationDAO();
+
+        System.out.println("\n========== VACCINATION MANAGEMENT ==========");
+        System.out.println("1. Schedule New Vaccination");
+        System.out.println("2. View My Vaccination Records");
+        System.out.println("3. Mark Vaccination as Administered");
+        System.out.println("4. Back");
+
+        int choice = readInteger(input, "Enter choice: ");
+
+        if (choice == 1) {
+
+            dao.showPets();
+
+            int petId = readInteger(input, "Enter Pet ID: ");
+
+            String vaccineName = input.readLine("Enter vaccine name: ");
+
+            try {
+                LocalDate nextDueDate = LocalDate.parse(
+                        input.readLine("Enter next due date (YYYY-MM-DD): ")
+                );
+
+                if (!nextDueDate.isAfter(LocalDate.now())) {
+                    System.out.println("Next due date must be in the future.");
+                    return;
+                }
+
+                String notes = input.readLine("Enter notes: ");
+
+                if (dao.scheduleVaccination(
+                        petId, currentDoctorId, vaccineName, nextDueDate, notes)) {
+
+                    System.out.println("Vaccination scheduled successfully.");
+
+                } else {
+                    System.out.println("Unable to schedule vaccination.");
+                }
+
+            } catch (Exception e) {
+                System.out.println("Invalid date format. Use YYYY-MM-DD.");
+            }
+
+        } else if (choice == 2) {
+
+            dao.viewDoctorVaccinations(currentDoctorId);
+
+        } else if (choice == 3) {
+
+            dao.viewDoctorVaccinations(currentDoctorId);
+
+            long vaccinationId = readLong(
+                    input, "Enter Vaccination ID: ");
+
+            if (dao.markVaccinationAdministered(
+                    vaccinationId, currentDoctorId)) {
+
+                System.out.println("Vaccination marked as administered.");
+
+            } else {
+                System.out.println("Unable to update vaccination.");
+            }
+
+        } else if (choice == 4) {
+
+            return;
+
+        } else {
+            System.out.println("Invalid choice.");
+        }
+    }
+
+    public static int showMenu(String title, String[] options, Terminal terminal,
+            BindingReader reader, Display display) {
+
         int selected = 0;
 
         KeyMap<String> keyMap = new KeyMap<>();
@@ -1400,16 +1481,26 @@ public class Menu {
 
             List<AttributedString> lines = new ArrayList<>();
 
-            lines.add(new AttributedString("=============================="));
-            lines.add(new AttributedString("       " + title));
-            lines.add(new AttributedString("=============================="));
+            lines.add(new AttributedString("================================"));
+            lines.add(new AttributedString("          " + title));
+            lines.add(new AttributedString("================================"));
             lines.add(new AttributedString(""));
             lines.add(new AttributedString("Use UP/DOWN arrows and ENTER"));
             lines.add(new AttributedString(""));
 
             for (int i = 0; i < options.length; i++) {
-                String prefix = (i == selected) ? AnsiColor.RED.getCode() + "  > " : "    ";
-                lines.add(new AttributedString(prefix + options[i] + AnsiColor.RESET.getCode()));
+
+                AttributedStringBuilder builder = new AttributedStringBuilder();
+
+                if (i == selected) {
+                    builder.style(AttributedStyle.DEFAULT.foreground(AttributedStyle.RED).bold());
+                    builder.append("  > " + options[i]);
+                    builder.style(AttributedStyle.DEFAULT);
+                } else {
+                    builder.append("    " + options[i]);
+                }
+
+                lines.add(builder.toAttributedString());
             }
 
             display.resize(terminal.getHeight(), terminal.getWidth());

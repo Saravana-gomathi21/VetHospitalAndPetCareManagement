@@ -6,6 +6,7 @@ com/DAO/UserDAO.class
 com/DAO/AppointmentDAO.class
 com/models/Admin.class
 com/models/Receptionist.class
+com/DAO/AdminDAO.class
 com/DAO/DoctorAppointmentDAO.class
 com/models/User.class
 com/models/Specialization.class
@@ -14,6 +15,8 @@ com/models/DoctorSpecialization.class
 com/Main.class
 com/Presentation/Menu.class
 com/DAO/OwnerDAO.class
+com/DAO/DashboardDAO.class
+com/DAO/VaccinationDAO.class
 com/DAO/BillDAO.class
 com/DAO/GetCountDAO.class
 com/utilityFiles/inputValidator.class
@@ -22,10 +25,15 @@ com/models/Bill.class
 com/DAO/PetDAO.class
 com/DAO/DoctorScheduleDAO.class
 com/DAO/DBConnection.class
+com/DAO/PetCareServiceDAO.class
 com/models/Owner.class
 com/models/Vet.class
 com/Service/AuthService.class
+com/models/PetCareService.class
 com/models/Report.class
+com/models/UserManagement.class
+com/models/ServiceBooking.class
 com/models/Appointment.class
 com/DAO/DoctorSpecializationDAO.class
 com/models/Vaccine.class
+com/DAO/ServiceBookingDAO.class

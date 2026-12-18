@@ -128,9 +128,7 @@ public class Menu {
                     }
                     if (role == 1) {
                         Admin admin = new Admin();
-                        int petCount = GetCountDAO.getCount("pets");
-                        int ownerCount = GetCountDAO.getCount("owners");
-                        int doctorCount = GetCountDAO.getCount("doctors");
+                        new DashboardDAO().showAdminDashboard();
                         while (true) {
                             int choice = showMenu("ADMIN MENU", adminMenu, terminal, reader, display);
                             if (choice == 7) {
@@ -161,7 +159,6 @@ public class Menu {
                     } else if (role == 2) {
 
                         while (true) {
-
                             int choice = showMenu(
                                     "RECEPTIONIST MENU", receptionistMenu,
                                     terminal, reader, display);
@@ -217,7 +214,7 @@ public class Menu {
                     } else if (role == 4) {
 
                         while (true) {
-
+                            new DashboardDAO().showOwnerDashboard(currentOwnerId);
                             int choice = showMenu(
                                     "OWNER MENU", ownerMenu,
                                     terminal, reader, display);

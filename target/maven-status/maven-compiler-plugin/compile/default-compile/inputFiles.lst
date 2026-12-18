@@ -4,6 +4,7 @@
 /Users/sara-zstk441/VetHospAndPetCare/vethospandpetcare/src/main/java/com/DAO/DoctorAppointmentDAO.java
 /Users/sara-zstk441/VetHospAndPetCare/vethospandpetcare/src/main/java/com/DAO/DoctorScheduleDAO.java
 /Users/sara-zstk441/VetHospAndPetCare/vethospandpetcare/src/main/java/com/DAO/DoctorSpecializationDAO.java
+/Users/sara-zstk441/VetHospAndPetCare/vethospandpetcare/src/main/java/com/DAO/GetCountDAO.java
 /Users/sara-zstk441/VetHospAndPetCare/vethospandpetcare/src/main/java/com/DAO/OwnerDAO.java
 /Users/sara-zstk441/VetHospAndPetCare/vethospandpetcare/src/main/java/com/DAO/PetDAO.java
 /Users/sara-zstk441/VetHospAndPetCare/vethospandpetcare/src/main/java/com/DAO/RoleDAO.java
@@ -26,4 +27,5 @@
 /Users/sara-zstk441/VetHospAndPetCare/vethospandpetcare/src/main/java/com/models/User.java
 /Users/sara-zstk441/VetHospAndPetCare/vethospandpetcare/src/main/java/com/models/Vaccine.java
 /Users/sara-zstk441/VetHospAndPetCare/vethospandpetcare/src/main/java/com/models/Vet.java
+/Users/sara-zstk441/VetHospAndPetCare/vethospandpetcare/src/main/java/com/utilityFiles/AnsiColor.java
 /Users/sara-zstk441/VetHospAndPetCare/vethospandpetcare/src/main/java/com/utilityFiles/inputValidator.java

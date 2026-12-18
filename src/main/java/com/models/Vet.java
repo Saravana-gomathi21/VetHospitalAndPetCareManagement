@@ -78,5 +78,9 @@ public class Vet {
 
     public BigDecimal getConsultationFees() {
         return consultationFees;
-    }    
+    }   
+
+    public void setSpecialization(String specialization) {
+        this.specialization = specialization;
+    }
 }

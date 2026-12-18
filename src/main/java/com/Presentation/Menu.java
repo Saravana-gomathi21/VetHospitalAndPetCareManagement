@@ -3,6 +3,8 @@ package com.Presentation;
 import com.Service.*;
 import com.DAO.*;
 import com.models.*;
+import com.utilityFiles.AnsiColor;
+
 import org.jline.keymap.BindingReader;
 import org.jline.keymap.KeyMap;
 import org.jline.reader.LineReader;
@@ -20,6 +22,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -53,6 +56,10 @@ public class Menu {
                 "Cancel Appointment",
                 "View Vaccination Schedules",
                 "Pay Bill",
+                "View Available Pet Care Services",
+                "Book Pet Care Service",
+                "View My Pet Care Bookings",
+                "Cancel Pet Care Booking",
                 "Exit"
             };
 
@@ -63,6 +70,8 @@ public class Menu {
                 "View Appointments",
                 "Cancel Appointment",
                 "Generate Bills",
+                "View Pet Care Bookings",
+                "Update Pet Care Booking Status",
                 "Exit"
             };
 
@@ -78,8 +87,10 @@ public class Menu {
             String[] adminMenu = {
                 "Approve Doctor",
                 "Remove Doctor",
-                "Add Service",
-                "Remove Service",
+                "Add Pet Care Service",
+                "View Pet Care Services",
+                "Update Pet Care Service",
+                "Deactivate Pet Care Service",
                 "Manage Users",
                 "Exit"
             };
@@ -87,6 +98,14 @@ public class Menu {
             String[] roles = RoleDAO.printRoles();
 
             while (true) {
+
+                System.err.println("▄ ▖  ▖▄▖  ▖▖▄▖▄▖▄▖▄▖▄▖▖ ▖▄▖▄▖▖▖  ▖▖▄▖▄▖▄▖▄▖▄▖▄▖▖   ▄▖▖ ▖▄   ▄▖▄▖▄▖  ▄▖▄▖▄▖▄▖\n"
+                        + //
+                        "▙▘▛▖▞▌▚   ▌▌▙▖▐ ▙▖▙▘▐ ▛▖▌▌▌▙▘▌▌  ▙▌▌▌▚ ▙▌▐ ▐ ▌▌▌   ▌▌▛▖▌▌▌  ▙▌▙▖▐   ▌ ▌▌▙▘▙▖\n"
+                        + //
+                        "▙▘▌▝ ▌▄▌  ▚▘▙▖▐ ▙▖▌▌▟▖▌▝▌▛▌▌▌▐   ▌▌▙▌▄▌▌ ▟▖▐ ▛▌▙▖  ▛▌▌▝▌▙▘  ▌ ▙▖▐   ▙▖▛▌▌▌▙▖\n"
+                        + //
+                        "                                                                            ");
 
                 int selected = showMenu("MAIN MENU", mainMenu, terminal, reader, display);
 
@@ -109,9 +128,12 @@ public class Menu {
                     }
                     if (role == 1) {
                         Admin admin = new Admin();
+                        int petCount = GetCountDAO.getCount("pets");
+                        int ownerCount = GetCountDAO.getCount("owners");
+                        int doctorCount = GetCountDAO.getCount("doctors");
                         while (true) {
                             int choice = showMenu("ADMIN MENU", adminMenu, terminal, reader, display);
-                            if (choice == 5) {
+                            if (choice == 7) {
                                 break;
                             }
                             if (choice == 0) {
@@ -123,13 +145,17 @@ public class Menu {
                                 int doctorChoice = showMenu("SELECT DOCTOR", vets, terminal, reader, display);
                                 admin.approveDoctor(doctorChoice + 1);
                             } else if (choice == 1) {
-                                System.out.println("Remove Doctor feature pending.");
+                                removeDoctor(lineReader);
                             } else if (choice == 2) {
-                                System.out.println("Add Service feature pending.");
+                                addPetCareService(lineReader);
                             } else if (choice == 3) {
-                                System.out.println("Remove Service feature pending.");
+                                viewAllPetCareServices();
                             } else if (choice == 4) {
-                                System.out.println("Manage Users feature pending.");
+                                updatePetCareService(lineReader);
+                            } else if (choice == 5) {
+                                deactivatePetCareService(lineReader);
+                            } else if (choice == 6) {
+                                manageUsers(lineReader);
                             }
                         }
                     } else if (role == 2) {
@@ -140,7 +166,7 @@ public class Menu {
                                     "RECEPTIONIST MENU", receptionistMenu,
                                     terminal, reader, display);
 
-                            if (choice == 6) {
+                            if (choice == 8) {
                                 break;
                             }
 
@@ -156,6 +182,10 @@ public class Menu {
                                 System.out.println("Owner registration feature pending.");
                             } else if (choice == 5) {
                                 generateBill(lineReader);
+                            } else if (choice == 6) {
+                                viewAllPetCareBookings();
+                            } else if (choice == 7) {
+                                updatePetCareBookingStatus(lineReader);
                             }
                         }
                     } else if (role == 3) {
@@ -192,7 +222,7 @@ public class Menu {
                                     "OWNER MENU", ownerMenu,
                                     terminal, reader, display);
 
-                            if (choice == 8) {
+                            if (choice == 12) {
                                 break;
                             }
 
@@ -208,6 +238,14 @@ public class Menu {
                                 cancelOwnerAppointment(lineReader);
                             } else if (choice == 7) {
                                 payBill(lineReader);
+                            } else if (choice == 8) {
+                                viewAvailablePetCareServices();
+                            } else if (choice == 9) {
+                                bookPetCareService(lineReader);
+                            } else if (choice == 10) {
+                                viewMyPetCareBookings();
+                            } else if (choice == 11) {
+                                cancelPetCareBooking(lineReader);
                             }
                         }
                     }
@@ -236,7 +274,7 @@ public class Menu {
                         int fee = readInteger(
                                 lineReader, "Enter consultation fee: ");
 
-                        result = new VetDAO().registerDoctor(roleSelected + 1,username,org.mindrot.jbcrypt.BCrypt.hashpw(password,org.mindrot.jbcrypt.BCrypt.gensalt()),license,qualification,experience,java.math.BigDecimal.valueOf(fee));
+                        result = new VetDAO().registerDoctor(roleSelected + 1, username, org.mindrot.jbcrypt.BCrypt.hashpw(password, org.mindrot.jbcrypt.BCrypt.gensalt()), license, qualification, experience, java.math.BigDecimal.valueOf(fee));
                     } else if (roleSelected == 3) {
 
                         String email = lineReader.readLine("Enter email: ");
@@ -487,7 +525,7 @@ public class Menu {
 
             if (choice == 3) {
                 break;
-            }else if (choice == 0) {
+            } else if (choice == 0) {
                 DoctorSchedule schedule = new DoctorSchedule();
                 schedule.setDoctorId(currentDoctorId);
                 try {
@@ -528,7 +566,7 @@ public class Menu {
         }
     }
 
-    private static void manageDoctorSpecializations(LineReader input,Terminal terminal,BindingReader reader,Display display) {
+    private static void manageDoctorSpecializations(LineReader input, Terminal terminal, BindingReader reader, Display display) {
         String[] options = {
             "Add New Specialization",
             "Select Existing Specialization",
@@ -540,7 +578,7 @@ public class Menu {
         DoctorSpecializationDAO dao = new DoctorSpecializationDAO();
 
         while (true) {
-            int choice = showMenu("SPECIALIZATIONS", options,terminal, reader, display);
+            int choice = showMenu("SPECIALIZATIONS", options, terminal, reader, display);
             if (choice == 4) {
                 break;
             }
@@ -854,6 +892,411 @@ public class Menu {
         }
     }
 
+    public static void addPetCareService(LineReader input) {
+        PetCareService service = new PetCareService();
+
+        service.setServiceName(input.readLine("Service name: "));
+        service.setServiceCategory(input.readLine("Category: "));
+        service.setDescription(input.readLine("Description: "));
+
+        try {
+            service.setBasePrice(new BigDecimal(input.readLine("Base price: ")));
+
+            if (service.getBasePrice().compareTo(BigDecimal.ZERO) <= 0) {
+                System.out.println("Price must be greater than zero.");
+                return;
+            }
+
+            PetCareServiceDAO dao = new PetCareServiceDAO();
+
+            if (dao.addService(service)) {
+                System.out.println("Pet care service added successfully.");
+            } else {
+                System.out.println("Unable to add service.");
+            }
+
+        } catch (NumberFormatException e) {
+            System.out.println("Enter a valid price.");
+        }
+    }
+
+    public static void viewAllPetCareServices() {
+        PetCareServiceDAO dao = new PetCareServiceDAO();
+        List<PetCareService> services = dao.getAllServices();
+
+        if (services.isEmpty()) {
+            System.out.println("No services found.");
+            return;
+        }
+
+        for (PetCareService service : services) {
+            System.out.println("--------------------------------");
+            System.out.println("Service ID: " + service.getServiceId());
+            System.out.println("Name: " + service.getServiceName());
+            System.out.println("Category: " + service.getServiceCategory());
+            System.out.println("Description: " + service.getDescription());
+            System.out.println("Price: Rs. " + service.getBasePrice());
+            System.out.println("Status: "
+                    + (service.isActiveStatus() ? "Active" : "Inactive"));
+        }
+    }
+
+    public static void updatePetCareService(LineReader input) {
+        try {
+            int serviceId = Integer.parseInt(input.readLine("Enter service ID: "));
+
+            PetCareService service = new PetCareService();
+            service.setServiceId(serviceId);
+            service.setServiceName(input.readLine("New service name: "));
+            service.setServiceCategory(input.readLine("New category: "));
+            service.setDescription(input.readLine("New description: "));
+            service.setBasePrice(new BigDecimal(input.readLine("New price: ")));
+
+            if (service.getBasePrice().compareTo(BigDecimal.ZERO) <= 0) {
+                System.out.println("Price must be greater than zero.");
+                return;
+            }
+
+            PetCareServiceDAO dao = new PetCareServiceDAO();
+
+            if (dao.updateService(service)) {
+                System.out.println("Service updated successfully.");
+            } else {
+                System.out.println("Service not found or already inactive.");
+            }
+
+        } catch (NumberFormatException e) {
+            System.out.println("Enter valid service ID and price.");
+        }
+    }
+
+    public static void deactivatePetCareService(LineReader input) {
+        try {
+            int serviceId = Integer.parseInt(input.readLine("Enter service ID: "));
+
+            if (new PetCareServiceDAO().deactivateService(serviceId)) {
+                System.out.println("Service deactivated successfully.");
+            } else {
+                System.out.println("Service not found or already inactive.");
+            }
+
+        } catch (NumberFormatException e) {
+            System.out.println("Enter a valid service ID.");
+        }
+    }
+
+    public static void viewAvailablePetCareServices() {
+        PetCareServiceDAO dao = new PetCareServiceDAO();
+        List<PetCareService> services = dao.getAvailableServices();
+
+        if (services.isEmpty()) {
+            System.out.println("No pet care services are currently available.");
+            return;
+        }
+
+        for (PetCareService service : services) {
+            System.out.println("--------------------------------");
+            System.out.println("Service ID: " + service.getServiceId());
+            System.out.println("Service: " + service.getServiceName());
+            System.out.println("Category: " + service.getServiceCategory());
+            System.out.println("Description: " + service.getDescription());
+            System.out.println("Price: Rs. " + service.getBasePrice());
+        }
+    }
+
+    public static void bookPetCareService(LineReader input) {
+        try {
+            viewAvailablePetCareServices();
+
+            int serviceId = Integer.parseInt(input.readLine("Enter service ID: "));
+            int petId = Integer.parseInt(input.readLine("Enter your pet ID: "));
+
+            String start = input.readLine(
+                    "Booking start (yyyy-MM-dd HH:mm): ");
+
+            String end = input.readLine(
+                    "Booking end (yyyy-MM-dd HH:mm): ");
+
+            String instructions = input.readLine(
+                    "Special instructions: ");
+
+            LocalDateTime bookingStart
+                    = LocalDateTime.parse(start.replace(" ", "T"));
+
+            LocalDateTime bookingEnd
+                    = LocalDateTime.parse(end.replace(" ", "T"));
+
+            ServiceBooking booking = new ServiceBooking();
+
+            booking.setServiceId(serviceId);
+            booking.setPetId(petId);
+            booking.setOwnerId(currentOwnerId);
+            booking.setBookingStart(bookingStart);
+            booking.setBookingEnd(bookingEnd);
+            booking.setSpecialInstructions(instructions);
+
+            ServiceBookingDAO dao = new ServiceBookingDAO();
+
+            if (dao.bookService(booking)) {
+                System.out.println("Pet care service booked successfully.");
+            } else {
+                System.out.println("Unable to book the service.");
+            }
+
+        } catch (NumberFormatException e) {
+            System.out.println("Enter valid service and pet IDs.");
+        } catch (java.time.format.DateTimeParseException e) {
+            System.out.println("Invalid date/time format.");
+        }
+    }
+
+    public static void viewMyPetCareBookings() {
+        ServiceBookingDAO dao = new ServiceBookingDAO();
+        List<ServiceBooking> bookings
+                = dao.getOwnerBookings(currentOwnerId);
+
+        if (bookings.isEmpty()) {
+            System.out.println("You have no service bookings.");
+            return;
+        }
+
+        for (ServiceBooking booking : bookings) {
+            System.out.println("--------------------------------");
+            System.out.println("Booking ID: " + booking.getBookingId());
+            System.out.println("Service: " + booking.getServiceName());
+            System.out.println("Pet: " + booking.getPetName());
+            System.out.println("Start: " + booking.getBookingStart());
+            System.out.println("End: " + booking.getBookingEnd());
+            System.out.println("Price: Rs. " + booking.getActualPrice());
+            System.out.println("Status: " + booking.getStatus());
+            System.out.println("Instructions: "
+                    + booking.getSpecialInstructions());
+        }
+    }
+
+    public static void cancelPetCareBooking(LineReader input) {
+        try {
+            viewMyPetCareBookings();
+
+            long bookingId
+                    = Long.parseLong(input.readLine("Enter booking ID to cancel: "));
+
+            ServiceBookingDAO dao = new ServiceBookingDAO();
+
+            if (dao.cancelOwnerBooking(bookingId, currentOwnerId)) {
+                System.out.println("Booking cancelled successfully.");
+            } else {
+                System.out.println(
+                        "Unable to cancel. Check the booking ID, status, and start time.");
+            }
+
+        } catch (NumberFormatException e) {
+            System.out.println("Enter a valid booking ID.");
+        }
+    }
+
+    public static void viewAllPetCareBookings() {
+        ServiceBookingDAO dao = new ServiceBookingDAO();
+        List<ServiceBooking> bookings = dao.getAllBookings();
+
+        if (bookings.isEmpty()) {
+            System.out.println("No service bookings found.");
+            return;
+        }
+
+        for (ServiceBooking booking : bookings) {
+            System.out.println("--------------------------------");
+            System.out.println("Booking ID: " + booking.getBookingId());
+            System.out.println("Owner: " + booking.getOwnerName());
+            System.out.println("Pet: " + booking.getPetName());
+            System.out.println("Service: " + booking.getServiceName());
+            System.out.println("Start: " + booking.getBookingStart());
+            System.out.println("End: " + booking.getBookingEnd());
+            System.out.println("Price: Rs. " + booking.getActualPrice());
+            System.out.println("Status: " + booking.getStatus());
+        }
+    }
+
+    public static void updatePetCareBookingStatus(LineReader input) {
+        try {
+            viewAllPetCareBookings();
+
+            long bookingId
+                    = Long.parseLong(input.readLine("Enter booking ID: "));
+
+            System.out.println("1. Booked");
+            System.out.println("2. In Progress");
+            System.out.println("3. Completed");
+            System.out.println("4. Cancelled");
+
+            int choice = Integer.parseInt(input.readLine("Choose status: "));
+
+            String status;
+
+            switch (choice) {
+                case 1:
+                    status = "booked";
+                    break;
+                case 2:
+                    status = "in_progress";
+                    break;
+                case 3:
+                    status = "completed";
+                    break;
+                case 4:
+                    status = "cancelled";
+                    break;
+                default:
+                    System.out.println("Invalid choice.");
+                    return;
+            }
+
+            if (new ServiceBookingDAO().updateBookingStatus(bookingId, status)) {
+                System.out.println("Booking status updated successfully.");
+            } else {
+                System.out.println("Unable to update booking status.");
+            }
+
+        } catch (NumberFormatException e) {
+            System.out.println("Enter a valid booking ID and status choice.");
+        }
+    }
+
+    private static void removeDoctor(LineReader input) {
+
+        AdminDAO dao = new AdminDAO();
+
+        List<Vet> doctors = dao.getActiveDoctors();
+
+        if (doctors.isEmpty()) {
+            System.out.println("No active doctors found.");
+            return;
+        }
+
+        System.out.println("\n========== REMOVE DOCTOR ==========");
+
+        for (Vet doctor : doctors) {
+            System.out.println(
+                    "Doctor ID: " + doctor.getDoctorId()
+                    + " | Name: " + doctor.getDoctorName()
+                    + " | License: " + doctor.getLiscenseNumber()
+            );
+        }
+
+        try {
+            int doctorId = Integer.parseInt(
+                    input.readLine("\nEnter Doctor ID: ")
+            );
+
+            boolean exists = false;
+
+            for (Vet doctor : doctors) {
+                if (doctor.getDoctorId() == doctorId) {
+                    exists = true;
+                    break;
+                }
+            }
+
+            if (!exists) {
+                System.out.println("Invalid doctor ID.");
+                return;
+            }
+
+            String confirm = input.readLine(
+                    "Confirm doctor removal? (yes/no): "
+            );
+
+            if (!confirm.equalsIgnoreCase("yes")) {
+                System.out.println("Operation cancelled.");
+                return;
+            }
+
+            if (dao.removeDoctor(doctorId)) {
+                System.out.println("Doctor removed successfully.");
+            } else {
+                System.out.println("Unable to remove doctor.");
+            }
+
+        } catch (NumberFormatException e) {
+            System.out.println("Enter a valid doctor ID.");
+        }
+    }
+
+    private static void manageUsers(LineReader input) {
+
+        AdminDAO dao = new AdminDAO();
+
+        List<UserManagement> users = dao.getAllUsers();
+
+        if (users.isEmpty()) {
+            System.out.println("No users found.");
+            return;
+        }
+
+        System.out.println("\n========== MANAGE USERS ==========");
+
+        for (UserManagement user : users) {
+            System.out.println(
+                    "ID: " + user.getUserId()
+                    + " | Username: " + user.getUsername()
+                    + " | Role: " + user.getRoleName()
+                    + " | Status: " + user.getAccountStatus()
+            );
+        }
+
+        try {
+            int userId = Integer.parseInt(
+                    input.readLine("\nEnter User ID to manage: ")
+            );
+
+            UserManagement selectedUser = null;
+
+            for (UserManagement user : users) {
+                if (user.getUserId() == userId) {
+                    selectedUser = user;
+                    break;
+                }
+            }
+
+            if (selectedUser == null) {
+                System.out.println("User not found.");
+                return;
+            }
+
+            if (selectedUser.getRoleName().equalsIgnoreCase("admin")) {
+                System.out.println("Admin accounts cannot be changed here.");
+                return;
+            }
+
+            System.out.println("\n1. Activate User");
+            System.out.println("2. Deactivate User");
+
+            int choice = Integer.parseInt(
+                    input.readLine("Enter choice: ")
+            );
+
+            String status;
+
+            if (choice == 1) {
+                status = "active";
+            } else if (choice == 2) {
+                status = "inactive";
+            } else {
+                System.out.println("Invalid choice.");
+                return;
+            }
+
+            if (dao.updateUserStatus(userId, status, currentUserId)) {
+                System.out.println("User status updated successfully.");
+            } else {
+                System.out.println("Unable to update user status.");
+            }
+
+        } catch (NumberFormatException e) {
+            System.out.println("Please enter a valid number.");
+        }
+    }
+
     public static int showMenu(String title, String[] options, Terminal terminal, BindingReader reader, Display display) {
         int selected = 0;
 
@@ -874,8 +1317,8 @@ public class Menu {
             lines.add(new AttributedString(""));
 
             for (int i = 0; i < options.length; i++) {
-                String prefix = (i == selected) ? "  > " : "    ";
-                lines.add(new AttributedString(prefix + options[i]));
+                String prefix = (i == selected) ? AnsiColor.RED.getCode() + "  > " : "    ";
+                lines.add(new AttributedString(prefix + options[i] + AnsiColor.RESET.getCode()));
             }
 
             display.resize(terminal.getHeight(), terminal.getWidth());

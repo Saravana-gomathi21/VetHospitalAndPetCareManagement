@@ -1,4 +1,5 @@
 com/DAO/RoleDAO.class
+com/utilityFiles/AnsiColor.class
 com/models/DoctorSchedule.class
 com/models/Pet.class
 com/DAO/UserDAO.class
@@ -14,6 +15,7 @@ com/Main.class
 com/Presentation/Menu.class
 com/DAO/OwnerDAO.class
 com/DAO/BillDAO.class
+com/DAO/GetCountDAO.class
 com/utilityFiles/inputValidator.class
 com/models/Person.class
 com/models/Bill.class

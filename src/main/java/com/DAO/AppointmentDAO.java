@@ -1,4 +1,3 @@
-
 package com.DAO;
 
 import com.models.Appointment;
@@ -195,8 +194,7 @@ public class AppointmentDAO {
         String sql = "UPDATE appointments SET status = 'booked' "
                 + "WHERE appointment_id = ? AND status = 'pending'";
 
-        try (Connection con = DBConnection.getConnection();
-             PreparedStatement ps = con.prepareStatement(sql)) {
+        try (Connection con = DBConnection.getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
 
             ps.setLong(1, appointmentId);
 
@@ -216,9 +214,7 @@ public class AppointmentDAO {
         String sql = "SELECT * FROM appointments "
                 + "WHERE status = 'pending' ORDER BY booked_at";
 
-        try (Connection con = DBConnection.getConnection();
-             PreparedStatement ps = con.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
+        try (Connection con = DBConnection.getConnection(); PreparedStatement ps = con.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
 
             while (rs.next()) {
                 appointments.add(mapAppointment(rs));
@@ -241,8 +237,7 @@ public class AppointmentDAO {
                 + "JOIN pets p ON a.pet_id = p.pet_id "
                 + "WHERE p.owner_id = ? ORDER BY a.booked_at DESC";
 
-        try (Connection con = DBConnection.getConnection();
-             PreparedStatement ps = con.prepareStatement(sql)) {
+        try (Connection con = DBConnection.getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
 
             ps.setInt(1, ownerId);
 
@@ -263,7 +258,7 @@ public class AppointmentDAO {
 
     // Owner cancels their own appointment.
     public boolean cancelByOwner(int ownerId, long appointmentId,
-                                 String cancellationReason) {
+            String cancellationReason) {
 
         String sql = "UPDATE appointments a "
                 + "JOIN pets p ON a.pet_id = p.pet_id "
@@ -279,7 +274,7 @@ public class AppointmentDAO {
 
     // Receptionist cancels an appointment.
     public boolean cancelByReceptionist(long appointmentId,
-                                        String cancellationReason) {
+            String cancellationReason) {
 
         String sql = "UPDATE appointments SET status = 'cancelled', "
                 + "cancelled_at = CURRENT_TIMESTAMP, "
@@ -292,8 +287,8 @@ public class AppointmentDAO {
     }
 
     private boolean cancelAppointment(String sql, long appointmentId,
-                                      String reason, int ownerId,
-                                      boolean checkOwner) {
+            String reason, int ownerId,
+            boolean checkOwner) {
 
         String slotSql = "SELECT slot_id FROM appointments "
                 + "WHERE appointment_id = ? FOR UPDATE";
@@ -383,5 +378,53 @@ public class AppointmentDAO {
                 rs.getString("cancellation_reason"));
 
         return appointment;
+    }
+
+    public List<Appointment> getAllAppointments() {
+
+        List<Appointment> appointments = new ArrayList<>();
+
+        String sql = "SELECT appointment_id, pet_id, doctor_id, slot_id, "
+                + "appointment_type, priority, reason, status, booked_at, "
+                + "cancelled_at, cancellation_reason "
+                + "FROM appointments ORDER BY booked_at DESC";
+
+        try (Connection con = DBConnection.getConnection(); PreparedStatement ps = con.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
+
+            while (rs.next()) {
+
+                Appointment appointment = new Appointment();
+
+                appointment.setAppointmentId(rs.getLong("appointment_id"));
+                appointment.setPetId(rs.getInt("pet_id"));
+                appointment.setDoctorId(rs.getInt("doctor_id"));
+                appointment.setSlotId(rs.getLong("slot_id"));
+                appointment.setAppointmentType(rs.getString("appointment_type"));
+                appointment.setPriority(rs.getString("priority"));
+                appointment.setReason(rs.getString("reason"));
+                appointment.setStatus(rs.getString("status"));
+
+                Timestamp bookedAt = rs.getTimestamp("booked_at");
+                if (bookedAt != null) {
+                    appointment.setBookedAt(bookedAt.toLocalDateTime());
+                }
+
+                Timestamp cancelledAt = rs.getTimestamp("cancelled_at");
+                if (cancelledAt != null) {
+                    appointment.setCancelledAt(cancelledAt.toLocalDateTime());
+                }
+
+                appointment.setCancellationReason(
+                        rs.getString("cancellation_reason")
+                );
+
+                appointments.add(appointment);
+            }
+
+        } catch (SQLException e) {
+            System.out.println("Error retrieving appointments: " + e.getMessage());
+        }
+
+        return appointments;
     }
 }

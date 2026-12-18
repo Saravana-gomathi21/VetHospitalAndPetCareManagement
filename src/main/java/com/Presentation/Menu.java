@@ -170,7 +170,9 @@ public class Menu {
                                 break;
                             }
 
-                            if (choice == 1) {
+                            if (choice == 0) {
+                                registerOwner(lineReader);
+                            } else if (choice == 1) {
                                 approveOnlineAppointments(lineReader);
                             } else if (choice == 2) {
                                 addReceptionistAppointment(lineReader);
@@ -178,8 +180,6 @@ public class Menu {
                                 viewAllAppointments();
                             } else if (choice == 4) {
                                 cancelReceptionistAppointment(lineReader);
-                            } else if (choice == 0) {
-                                System.out.println("Owner registration feature pending.");
                             } else if (choice == 5) {
                                 generateBill(lineReader);
                             } else if (choice == 6) {
@@ -228,6 +228,8 @@ public class Menu {
 
                             if (choice == 0) {
                                 addPet(lineReader);
+                            } else if (choice == 1) {
+                                removePet(lineReader);
                             } else if (choice == 2) {
                                 viewPets();
                             } else if (choice == 3) {
@@ -236,6 +238,8 @@ public class Menu {
                                 viewOwnerAppointments();
                             } else if (choice == 5) {
                                 cancelOwnerAppointment(lineReader);
+                            } else if (choice == 6) {
+                                new VaccinationDAO().viewOwnerVaccinations(currentOwnerId);
                             } else if (choice == 7) {
                                 payBill(lineReader);
                             } else if (choice == 8) {
@@ -447,7 +451,7 @@ public class Menu {
 
         AppointmentDAO dao = new AppointmentDAO();
 
-        List<Appointment> appointments = dao.getPendingAppointments();
+        List<Appointment> appointments = dao.getAllAppointments();
 
         printAppointments(appointments);
     }
@@ -1294,6 +1298,96 @@ public class Menu {
 
         } catch (NumberFormatException e) {
             System.out.println("Please enter a valid number.");
+        }
+    }
+
+    private static void removePet(LineReader input) {
+
+        PetDAO dao = new PetDAO();
+        List<Pet> pets = dao.getPetsByOwner(currentOwnerId);
+
+        if (pets.isEmpty()) {
+            System.out.println("No pets registered.");
+            return;
+        }
+
+        System.out.println("\n========== REMOVE PET ==========");
+
+        for (Pet pet : pets) {
+            System.out.println(
+                    "Pet ID: " + pet.getPetId()
+                    + " | Name: " + pet.getPetName()
+                    + " | Species: " + pet.getSpecies()
+            );
+        }
+
+        int petId = readInteger(input, "Enter Pet ID to remove: ");
+
+        boolean exists = false;
+
+        for (Pet pet : pets) {
+            if (pet.getPetId() == petId) {
+                exists = true;
+                break;
+            }
+        }
+
+        if (!exists) {
+            System.out.println("Invalid pet ID.");
+            return;
+        }
+
+        String confirm = input.readLine("Confirm removal? (yes/no): ");
+
+        if (!confirm.equalsIgnoreCase("yes")) {
+            System.out.println("Operation cancelled.");
+            return;
+        }
+
+        if (dao.removePet(petId, currentOwnerId)) {
+            System.out.println("Pet removed successfully.");
+        } else {
+            System.out.println("Unable to remove pet. It may have linked medical or booking records.");
+        }
+    }
+
+    private static void registerOwner(LineReader input) {
+
+        String username = input.readLine("Enter username: ");
+        String password = input.readLine("Enter password: ");
+        String ownerName = input.readLine("Enter owner name: ");
+        String phone = input.readLine("Enter phone number: ");
+        String email = input.readLine("Enter email: ");
+        String address = input.readLine("Enter address: ");
+
+        if (username.trim().isEmpty()
+                || password.trim().isEmpty()
+                || ownerName.trim().isEmpty()
+                || phone.trim().isEmpty()) {
+
+            System.out.println("Username, password, owner name and phone are required.");
+            return;
+        }
+
+        String hashedPassword = org.mindrot.jbcrypt.BCrypt.hashpw(
+                password,
+                org.mindrot.jbcrypt.BCrypt.gensalt()
+        );
+
+        boolean result = new OwnerDAO().registerOwner(
+                4,
+                username,
+                hashedPassword,
+                ownerName,
+                phone,
+                email,
+                address
+        );
+
+        if (result) {
+            System.out.println("Owner registered successfully.");
+        } else {
+            System.out.println("Owner registration failed. Check duplicate username or phone number.");
         }
     }
 

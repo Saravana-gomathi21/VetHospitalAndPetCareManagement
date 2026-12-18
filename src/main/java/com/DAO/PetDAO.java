@@ -106,4 +106,21 @@ public class PetDAO {
         return pets;
     }
 
+    public boolean removePet(int petId, int ownerId) {
+
+        String sql = "DELETE FROM pets WHERE pet_id = ? AND owner_id = ?";
+
+        try (Connection con = DBConnection.getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setInt(1, petId);
+            ps.setInt(2, ownerId);
+
+            return ps.executeUpdate() > 0;
+
+        } catch (SQLException e) {
+            System.out.println("Unable to remove pet: " + e.getMessage());
+            return false;
+        }
+    }
+
 }

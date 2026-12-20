@@ -4,6 +4,7 @@ import com.Service.*;
 import com.DAO.*;
 import com.models.*;
 import com.utilityFiles.AnsiColor;
+import com.utilityFiles.VaccinationNotification;
 
 import org.jline.keymap.BindingReader;
 import org.jline.keymap.KeyMap;
@@ -1429,6 +1430,7 @@ public class Menu {
                         petId, currentDoctorId, vaccineName, nextDueDate, notes)) {
 
                     System.out.println("Vaccination scheduled successfully.");
+                    VaccinationNotification.sendNewVaccineNotification(petId,vaccineName,nextDueDate);
 
                 } else {
                     System.out.println("Unable to schedule vaccination.");

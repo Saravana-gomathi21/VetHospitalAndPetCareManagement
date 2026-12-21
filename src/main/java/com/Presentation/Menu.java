@@ -211,11 +211,9 @@ public class Menu {
                             } else if (choice == 2) {
                                 completeDoctorAppointment(lineReader);
                             } else if (choice == 3) {
-                                manageDoctorSchedule(
-                                        lineReader, terminal, reader, display);
+                                manageDoctorSchedule(lineReader, terminal, reader, display);
                             } else if (choice == 4) {
-                                manageDoctorSpecializations(
-                                        lineReader, terminal, reader, display);
+                                manageDoctorSpecializations(lineReader, terminal, reader, display);
                             } else if (choice == 5) {
                                 manageVaccinations(lineReader);
                             }

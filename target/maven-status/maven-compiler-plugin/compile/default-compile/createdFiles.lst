@@ -9,8 +9,10 @@ com/models/Receptionist.class
 com/DAO/AdminDAO.class
 com/DAO/DoctorAppointmentDAO.class
 com/models/User.class
+com/utilityFiles/VaccineMail.class
 com/models/Specialization.class
 com/DAO/VetDAO.class
+com/utilityFiles/VaccinationNotification.class
 com/models/DoctorSpecialization.class
 com/Main.class
 com/Presentation/Menu.class

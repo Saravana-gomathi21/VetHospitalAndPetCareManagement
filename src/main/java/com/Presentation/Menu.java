@@ -261,57 +261,32 @@ public class Menu {
                     String username = lineReader.readLine("Enter username: ");
                     String password = lineReader.readLine("Enter password: ", '*');
 
-                    int roleSelected = showMenu(
-                            "SELECT YOUR ROLE", roles,
-                            terminal, reader, display);
-
+                    int roleSelected = showMenu("SELECT YOUR ROLE", roles,terminal, reader, display);
                     boolean result = false;
-
                     if (roleSelected == 2) {
-
-                        String license = lineReader.readLine(
-                                "Enter license number: ");
-
-                        String qualification = lineReader.readLine(
-                                "Enter qualification: ");
-
-                        int experience = readInteger(
-                                lineReader, "Enter experience years: ");
-
-                        int fee = readInteger(
-                                lineReader, "Enter consultation fee: ");
-
+                        String license = lineReader.readLine("Enter license number: ");
+                        String qualification = lineReader.readLine("Enter qualification: ");
+                        int experience = readInteger(lineReader, "Enter experience years: ");
+                        int fee = readInteger(lineReader, "Enter consultation fee: ");
                         result = new VetDAO().registerDoctor(roleSelected + 1, username, org.mindrot.jbcrypt.BCrypt.hashpw(password, org.mindrot.jbcrypt.BCrypt.gensalt()), license, qualification, experience, java.math.BigDecimal.valueOf(fee));
                     } else if (roleSelected == 3) {
-
                         String email = lineReader.readLine("Enter email: ");
                         String phone = lineReader.readLine("Enter phone: ");
                         String address = lineReader.readLine("Enter address: ");
-
-                        result = new OwnerDAO().registerOwner(
-                                roleSelected + 1,
-                                username,
-                                org.mindrot.jbcrypt.BCrypt.hashpw(
-                                        password,
-                                        org.mindrot.jbcrypt.BCrypt.gensalt()),
-                                username,
-                                phone,
-                                email,
-                                address
-                        );
+                        result = new OwnerDAO().registerOwner(roleSelected + 1, username, org.mindrot.jbcrypt.BCrypt.hashpw(password, org.mindrot.jbcrypt.BCrypt.gensalt()), username, phone, email, address);
                     } else {
-                        result = AuthService.signUp(
-                                roleSelected + 1, username, password);
+                        result = AuthService.signUp(roleSelected + 1, username, password);
                     }
 
-                    System.out.println(result
-                            ? "Registration successful."
-                            : "Registration failed.");
+                    System.out.println(result ? "Registration successful." : "Registration failed.");
                 }
             }
 
         } finally {
+            terminal.setAttributes(terminal.enterRawMode());
+            terminal.flush();
             terminal.close();
+            System.exit(0);
         }
     }
 

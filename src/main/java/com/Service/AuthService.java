@@ -3,6 +3,7 @@ package com.Service;
 import org.mindrot.jbcrypt.BCrypt;
 
 import com.DAO.UserDAO;
+import com.utilityFiles.inputValidator;
 
 public class AuthService {
 
@@ -15,8 +16,8 @@ public class AuthService {
             return false;
         }
 
-        if (password == null || password.length() < 8) {
-            System.out.println("Password must contain at least 8 characters");
+        if (password == null || password.length() < 8 || !(inputValidator.validatePassword(password))) {
+            System.out.println("Password must contain at least 8 characters and one uppercase letter and one lowercase letter and one special character($/@/_)");
             return false;
         }
 

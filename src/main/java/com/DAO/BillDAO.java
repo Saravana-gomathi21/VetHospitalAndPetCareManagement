@@ -324,4 +324,148 @@ public class BillDAO {
         return false;
     }
 
+    public boolean generatePetCareBill(
+            long bookingId,
+            BigDecimal discount,
+            BigDecimal taxAmount) {
+
+        String bookingSql
+                = "SELECT sb.owner_id, sb.pet_id, sb.actual_price, "
+                + "pcs.base_price, pcs.service_name, p.pet_name "
+                + "FROM service_bookings sb "
+                + "JOIN pet_care_services pcs ON sb.service_id = pcs.service_id "
+                + "JOIN pets p ON sb.pet_id = p.pet_id "
+                + "WHERE sb.booking_id = ? AND sb.status = 'completed' "
+                + "FOR UPDATE";
+
+        String checkSql
+                = "SELECT bill_id FROM bills WHERE booking_id = ?";
+
+        String insertSql
+                = "INSERT INTO bills "
+                + "(owner_id, pet_id, appointment_id, booking_id, "
+                + "bill_description, quantity, unit_price, subtotal, "
+                + "discount, tax_amount, total_amount, paid_amount, payment_status) "
+                + "VALUES (?, ?, NULL, ?, ?, 1, ?, ?, ?, ?, ?, 0, 'pending')";
+
+        try (Connection con = DBConnection.getConnection()) {
+
+            con.setAutoCommit(false);
+
+            try {
+                int ownerId;
+                int petId;
+                BigDecimal price;
+                String serviceName;
+                String petName;
+
+                try (PreparedStatement ps = con.prepareStatement(bookingSql)) {
+
+                    ps.setLong(1, bookingId);
+
+                    try (ResultSet rs = ps.executeQuery()) {
+
+                        if (!rs.next()) {
+                            System.out.println(
+                                    "Completed pet care booking not found.");
+                            con.rollback();
+                            return false;
+                        }
+
+                        ownerId = rs.getInt("owner_id");
+                        petId = rs.getInt("pet_id");
+
+                        price = rs.getBigDecimal("actual_price");
+
+                        if (price == null) {
+                            price = rs.getBigDecimal("base_price");
+                        }
+
+                        serviceName = rs.getString("service_name");
+                        petName = rs.getString("pet_name");
+                    }
+                }
+
+                if (discount == null || taxAmount == null
+                        || discount.compareTo(BigDecimal.ZERO) < 0
+                        || taxAmount.compareTo(BigDecimal.ZERO) < 0
+                        || discount.compareTo(price) > 0) {
+
+                    System.out.println("Invalid discount or tax amount.");
+                    con.rollback();
+                    return false;
+                }
+
+                try (PreparedStatement ps = con.prepareStatement(checkSql)) {
+
+                    ps.setLong(1, bookingId);
+
+                    try (ResultSet rs = ps.executeQuery()) {
+
+                        if (rs.next()) {
+                            System.out.println(
+                                    "Bill already generated for this booking.");
+                            con.rollback();
+                            return false;
+                        }
+                    }
+                }
+
+                BigDecimal subtotal = price;
+                BigDecimal totalAmount = subtotal
+                        .subtract(discount)
+                        .add(taxAmount);
+
+                String description
+                        = "Pet Care Service: " + serviceName
+                        + " for " + petName;
+
+                try (PreparedStatement ps = con.prepareStatement(insertSql)) {
+
+                    ps.setInt(1, ownerId);
+                    ps.setInt(2, petId);
+                    ps.setLong(3, bookingId);
+                    ps.setString(4, description);
+                    ps.setBigDecimal(5, price);
+                    ps.setBigDecimal(6, subtotal);
+                    ps.setBigDecimal(7, discount);
+                    ps.setBigDecimal(8, taxAmount);
+                    ps.setBigDecimal(9, totalAmount);
+
+                    int result = ps.executeUpdate();
+
+                    if (result > 0) {
+                        con.commit();
+
+                        System.out.println("Pet care bill generated successfully!");
+                        System.out.println("Pet Name: " + petName);
+                        System.out.println("Service: " + serviceName);
+                        System.out.println("Subtotal: " + subtotal);
+                        System.out.println("Discount: " + discount);
+                        System.out.println("Tax: " + taxAmount);
+                        System.out.println("Total Amount: " + totalAmount);
+
+                        return true;
+                    }
+                }
+
+                con.rollback();
+                return false;
+
+            } catch (Exception e) {
+                con.rollback();
+                System.out.println("Bill generation failed: " + e.getMessage());
+                return false;
+
+            } finally {
+                con.setAutoCommit(true);
+            }
+
+        } catch (SQLException e) {
+            System.out.println("Database error: " + e.getMessage());
+        }
+
+        return false;
+    }
+
 }

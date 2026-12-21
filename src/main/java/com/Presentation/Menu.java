@@ -72,7 +72,8 @@ public class Menu {
                 "Add Appointment",
                 "View Appointments",
                 "Cancel Appointment",
-                "Generate Bills",
+                "Generate Appointment Bill",
+                "Generate Pet Care Bill",
                 "View Pet Care Bookings",
                 "Update Pet Care Booking Status",
                 "Exit"
@@ -167,7 +168,7 @@ public class Menu {
                                     "RECEPTIONIST MENU", receptionistMenu,
                                     terminal, reader, display);
 
-                            if (choice == 8) {
+                            if (choice == 9) {
                                 break;
                             }
 
@@ -184,8 +185,10 @@ public class Menu {
                             } else if (choice == 5) {
                                 generateBill(lineReader);
                             } else if (choice == 6) {
-                                viewAllPetCareBookings();
+                                generatePetCareBill(lineReader);
                             } else if (choice == 7) {
+                                viewAllPetCareBookings();
+                            } else if (choice == 8) {
                                 updatePetCareBookingStatus(lineReader);
                             }
                         }
@@ -220,7 +223,7 @@ public class Menu {
                     } else if (role == 4) {
                         new DashboardDAO().showOwnerDashboard(currentOwnerId);
                         while (true) {
-                            
+
                             int choice = showMenu(
                                     "OWNER MENU", ownerMenu,
                                     terminal, reader, display);
@@ -261,7 +264,7 @@ public class Menu {
                     String username = lineReader.readLine("Enter username: ");
                     String password = lineReader.readLine("Enter password: ", '*');
 
-                    int roleSelected = showMenu("SELECT YOUR ROLE", roles,terminal, reader, display);
+                    int roleSelected = showMenu("SELECT YOUR ROLE", roles, terminal, reader, display);
                     boolean result = false;
                     if (roleSelected == 2) {
                         String license = lineReader.readLine("Enter license number: ");
@@ -1405,7 +1408,7 @@ public class Menu {
                         petId, currentDoctorId, vaccineName, nextDueDate, notes)) {
 
                     System.out.println("Vaccination scheduled successfully.");
-                    VaccinationNotification.sendNewVaccineNotification(petId,vaccineName,nextDueDate);
+                    VaccinationNotification.sendNewVaccineNotification(petId, vaccineName, nextDueDate);
 
                 } else {
                     System.out.println("Unable to schedule vaccination.");
@@ -1441,6 +1444,34 @@ public class Menu {
 
         } else {
             System.out.println("Invalid choice.");
+        }
+    }
+
+    public static void generatePetCareBill(LineReader input) {
+
+        try {
+            System.out.print("Enter Pet Care Booking ID: ");
+            long bookingId = Long.parseLong(
+                    input.readLine().trim());
+
+            System.out.print("Enter Discount Amount: ");
+            BigDecimal discount = new BigDecimal(
+                    input.readLine().trim());
+
+            System.out.print("Enter Tax Amount: ");
+            BigDecimal taxAmount = new BigDecimal(
+                    input.readLine().trim());
+
+            BillDAO billDAO = new BillDAO();
+
+            billDAO.generatePetCareBill(
+                    bookingId,
+                    discount,
+                    taxAmount
+            );
+
+        } catch (NumberFormatException e) {
+            System.out.println("Please enter valid numeric values.");
         }
     }
 
